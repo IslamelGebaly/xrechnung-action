@@ -1,0 +1,36 @@
+# Beispiel: in Ihr Repository unter .github/workflows/e-rechnungen-pruefen.yml legen.
+# Example: put this into your repository as .github/workflows/e-rechnungen-pruefen.yml
+name: E-Rechnungen prüfen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  e-rechnungen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Hier erzeugt Ihre Software ihre Beispielrechnungen, zum Beispiel in Ihren Tests.
+      # Your software writes its sample invoices here, for example in your tests.
+      - name: Beispielrechnungen erzeugen
+        run: ./gradlew test   # oder: npm test, mvn verify, composer test …
+
+      - name: XRechnung und ZUGFeRD prüfen
+        id: rechnungen
+        uses: IslamelGebaly/xrechnung-action@v1
+        with:
+          files: |
+            build/rechnungen/**/*.xml
+            build/rechnungen/**/*.pdf
+
+      - name: Prüfberichte aufheben
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruefberichte
+          path: ${{ steps.rechnungen.outputs.report-dir }}
