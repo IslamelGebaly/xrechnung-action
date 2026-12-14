@@ -1,0 +1,59 @@
+# Self-test: runs the Action from this repository on the sample invoices in test/invoices.
+name: Selbsttest
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the test PDFs
+        shell: bash
+        run: bash test/make-test-pdfs.sh
+
+      - name: Valid invoices pass
+        id: valid
+        uses: ./
+        with:
+          files: |
+            test/invoices/valid/*.xml
+            test/invoices/valid/*.pdf
+
+      - name: Broken invoices fail
+        id: broken
+        continue-on-error: true
+        uses: ./
+        with:
+          files: test/invoices/broken/*
+          language: en
+
+      - name: Check the results
+        shell: bash
+        env:
+          VALID_PASSED: ${{ steps.valid.outputs.passed }}
+          BROKEN_OUTCOME: ${{ steps.broken.outcome }}
+          BROKEN_FAILED: ${{ steps.broken.outputs.failed }}
+        run: |
+          echo "valid passed=$VALID_PASSED, broken outcome=$BROKEN_OUTCOME, broken failed=$BROKEN_FAILED"
+          test "$VALID_PASSED" = "3"
+          test "$BROKEN_OUTCOME" = "failure"
+          test "$BROKEN_FAILED" = "2"
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruefberichte-${{ matrix.os }}
+          path: ${{ steps.broken.outputs.report-dir }}
