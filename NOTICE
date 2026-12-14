@@ -1,0 +1,29 @@
+rechnungpasst GitHub Action
+Copyright 2026 Rechnung passt (https://rechnungpasst.de)
+
+This Action is an independent project. It is not made, checked or endorsed by the
+Koordinierungsstelle für IT-Standards (KoSIT), FeRD or CEN.
+
+At run time the Action downloads, and verifies by SHA-256 checksum, but does not
+include in this repository:
+
+- KoSIT Validator 1.6.3, Apache License 2.0
+  https://github.com/itplr-kosit/validator
+  (downloaded from Maven Central: org.kosit:validator:1.6.3:standalone)
+- KoSIT Validator Configuration for XRechnung, release v2026-08-31 (XRechnung 3.0.2),
+  Apache License 2.0, https://github.com/itplr-kosit/validator-configuration-xrechnung
+  It bundles the EN 16931 Schematron rules by CEN/ConnectingEurope, the XRechnung
+  Schematron rules by KoSIT, and the UBL 2.1 and UN/CEFACT CII D16B XML schemas,
+  each under its own licence as stated in that release.
+
+Test files in test/invoices:
+
+- valid/xrechnung-ubl.xml and valid/xrechnung-cii.xml are 01.01a-INVOICE_ubl.xml and
+  01.01a-INVOICE_uncefact.xml from the XRechnung test suite by KoSIT, release v2026-08-31,
+  Apache License 2.0, https://github.com/itplr-kosit/xrechnung-testsuite
+- broken/xrechnung-ubl-fehlerhaft.xml is 01.01a-INVOICE_ubl.xml changed on purpose
+  (buyer reference and seller contact removed, sum of line net amounts changed).
+- valid/zugferd-xrechnung.pdf and broken/zugferd-fehlerhaft.pdf are test PDFs built by
+  test/make-test-pdfs.sh with test/tools/make-test-pdf.py; they embed
+  01.01a-INVOICE_uncefact.xml (the broken one without the buyer reference).
+  They are not PDF/A-3 files.
