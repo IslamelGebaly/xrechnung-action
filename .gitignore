@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# built by test/make-test-pdfs.sh
+test/invoices/*/*.pdf
