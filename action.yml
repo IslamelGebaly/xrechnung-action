@@ -1,0 +1,81 @@
+name: 'XRechnung & ZUGFeRD prüfen (rechnungpasst.de)'
+description: 'Checks XRechnung (UBL, CII) and ZUGFeRD invoices in CI with the official KoSIT rules (XRechnung 3.0.2, EN 16931).'
+author: 'rechnungpasst.de'
+branding:
+  icon: 'check-circle'
+  color: 'green'
+
+inputs:
+  files:
+    description: 'Invoice files to check: glob patterns, one per line (XML and PDF), e.g. build/invoices/**/*.xml'
+    required: true
+  fail-on:
+    description: 'When the step fails: "error" (an invoice is rejected), "warning" (also on warnings) or "never" (report only)'
+    required: false
+    default: 'error'
+  fail-on-unsupported:
+    description: 'Fail when an invoice matches no rule set, e.g. ZUGFeRD BASIC or EXTENDED ("true" or "false")'
+    required: false
+    default: 'true'
+  language:
+    description: 'Language of the job summary and annotations: "de" or "en"'
+    required: false
+    default: 'de'
+  report-dir:
+    description: 'Folder for the KoSIT reports (XML and HTML). Default: a folder in RUNNER_TEMP'
+    required: false
+    default: ''
+  java-version:
+    description: 'Java version to install when no Java 11 or later is on the runner'
+    required: false
+    default: '21'
+
+outputs:
+  checked:
+    description: 'Number of files checked'
+    value: ${{ steps.check.outputs.checked }}
+  passed:
+    description: 'Number of valid invoices'
+    value: ${{ steps.check.outputs.passed }}
+  failed:
+    description: 'Number of invalid or uncheckable files'
+    value: ${{ steps.check.outputs.failed }}
+  warnings:
+    description: 'Number of warnings over all invoices'
+    value: ${{ steps.check.outputs.warnings }}
+  report-dir:
+    description: 'Folder with one KoSIT report (XML and HTML) per invoice'
+    value: ${{ steps.check.outputs.report-dir }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Prepare KoSIT validator
+      id: setup
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/src/setup.sh"
+
+    - name: Install Java
+      if: steps.setup.outputs.java-found != 'true'
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: ${{ inputs.java-version }}
+
+    - name: Check invoices
+      id: check
+      shell: bash
+      env:
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_FAIL_ON_UNSUPPORTED: ${{ inputs.fail-on-unsupported }}
+        INPUT_LANGUAGE: ${{ inputs.language }}
+        INPUT_REPORT_DIR: ${{ inputs.report-dir }}
+        RP_VALIDATOR_JAR: ${{ steps.setup.outputs.validator-jar }}
+        RP_CONFIG_DIR: ${{ steps.setup.outputs.config-dir }}
+        RP_VALIDATOR_VERSION: ${{ steps.setup.outputs.validator-version }}
+        RP_CONFIG_NAME: ${{ steps.setup.outputs.config-name }}
+      run: |
+        PY=python3
+        command -v python3 >/dev/null 2>&1 || PY=python
+        "$PY" -I "$GITHUB_ACTION_PATH/src/check.py"
