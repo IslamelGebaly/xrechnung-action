@@ -65,7 +65,7 @@ Mit `actions/upload-artifact` heben Sie die HTML-Berichte auf, siehe Beispiel-Wo
 
 Getestet auf Linux; der Selbsttest dieses Repositorys läuft auf `ubuntu-latest` und `macos-latest`.
 Windows-Runner sind ungetestet. Lokal ohne GitHub ausprobieren:
-`test/run-local.sh 'test/invoices/**/*.xml'` (braucht bash, Python 3 und Java 11+).
+`bash test/run-local.sh 'test/invoices/**/*.xml'` (braucht bash, Python 3 und Java 11+).
 
 ## Wenn Sie Rechnungssoftware herstellen
 
